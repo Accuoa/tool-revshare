@@ -1,0 +1,16 @@
+{
+  "format": "tool-revshare-report",
+  "version": "0.1",
+  "tool_id": "weather-lookup",
+  "period": {
+    "start": "2026-05-01T00:00:00Z",
+    "end": "2026-05-31T23:59:59Z"
+  },
+  "metrics": {
+    "invocations": 1234,
+    "tokens": 567890,
+    "active_users": 42
+  },
+  "platform_revenue": 100,
+  "signature": "vIgIsTX/0vTxR0OeKnFUhq8r4OpOTtI4EkfJjgaIB4o="
+}

@@ -1,0 +1,21 @@
+{
+  "format": "tool-revshare",
+  "version": "0.1",
+  "tool": {
+    "id": "weather-lookup",
+    "creator": {
+      "name": "Aiden Bolin",
+      "payout_address": "creator@example.com"
+    }
+  },
+  "revenue_share": {
+    "rate": 0.5,
+    "unit": "per_invocation",
+    "currency": "USD",
+    "minimum_payout": 1.0
+  },
+  "reporting": {
+    "frequency": "monthly",
+    "signature_algo": "hmac-sha256"
+  }
+}

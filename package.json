@@ -1,0 +1,26 @@
+{
+  "name": "tool-revshare",
+  "version": "0.1.0",
+  "description": "Vendor-neutral revenue-share protocol for AI tool/skill creators. Manifest format + signed usage reports + payout calculation, with reference Node CLI.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "tool-revshare": "src/cli.mjs"
+  },
+  "scripts": {
+    "start": "node src/cli.mjs",
+    "test": "vitest run",
+    "benchmark": "node benchmark/run.mjs",
+    "lint": "prettier --check ."
+  },
+  "dependencies": {
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.0",
+    "prettier": "^3.3.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -115,7 +115,9 @@ function commandVerifyReport(args) {
     return 1;
   }
   if (report.tool_id !== manifest.tool.id) {
-    console.error(`error: report.tool_id ("${report.tool_id}") does not match manifest.tool.id ("${manifest.tool.id}")`);
+    console.error(
+      `error: report.tool_id ("${report.tool_id}") does not match manifest.tool.id ("${manifest.tool.id}")`,
+    );
     return 1;
   }
 
@@ -125,7 +127,9 @@ function commandVerifyReport(args) {
     console.log(`OK — report signature verified for tool "${report.tool_id}"`);
     return 0;
   }
-  console.error('FAIL — report signature invalid (wrong secret, tampered data, or wrong signature)');
+  console.error(
+    'FAIL — report signature invalid (wrong secret, tampered data, or wrong signature)',
+  );
   return 1;
 }
 

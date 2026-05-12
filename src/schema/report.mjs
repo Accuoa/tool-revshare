@@ -8,11 +8,13 @@ export const ReportSchema = z.object({
     start: z.string().min(1),
     end: z.string().min(1),
   }),
-  metrics: z.object({
-    invocations: z.number().int().nonnegative(),
-    tokens: z.number().int().nonnegative().optional(),
-    active_users: z.number().int().nonnegative().optional(),
-  }).catchall(z.unknown()),
+  metrics: z
+    .object({
+      invocations: z.number().int().nonnegative(),
+      tokens: z.number().int().nonnegative().optional(),
+      active_users: z.number().int().nonnegative().optional(),
+    })
+    .catchall(z.unknown()),
   platform_revenue: z.number().nonnegative(),
   signature: z.string().min(1),
 });

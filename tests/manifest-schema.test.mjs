@@ -54,27 +54,42 @@ describe('ManifestSchema', () => {
   });
 
   it('rejects invalid unit', () => {
-    const bad = { ...validManifest, revenue_share: { ...validManifest.revenue_share, unit: 'per_donut' } };
+    const bad = {
+      ...validManifest,
+      revenue_share: { ...validManifest.revenue_share, unit: 'per_donut' },
+    };
     expect(() => ManifestSchema.parse(bad)).toThrow();
   });
 
   it('rejects invalid frequency', () => {
-    const bad = { ...validManifest, reporting: { ...validManifest.reporting, frequency: 'yearly' } };
+    const bad = {
+      ...validManifest,
+      reporting: { ...validManifest.reporting, frequency: 'yearly' },
+    };
     expect(() => ManifestSchema.parse(bad)).toThrow();
   });
 
   it('rejects invalid signature_algo', () => {
-    const bad = { ...validManifest, reporting: { ...validManifest.reporting, signature_algo: 'md5' } };
+    const bad = {
+      ...validManifest,
+      reporting: { ...validManifest.reporting, signature_algo: 'md5' },
+    };
     expect(() => ManifestSchema.parse(bad)).toThrow();
   });
 
   it('accepts opaque currency strings (e.g., "credits")', () => {
-    const m = { ...validManifest, revenue_share: { ...validManifest.revenue_share, currency: 'credits' } };
+    const m = {
+      ...validManifest,
+      revenue_share: { ...validManifest.revenue_share, currency: 'credits' },
+    };
     expect(() => ManifestSchema.parse(m)).not.toThrow();
   });
 
   it('rejects negative minimum_payout', () => {
-    const bad = { ...validManifest, revenue_share: { ...validManifest.revenue_share, minimum_payout: -1 } };
+    const bad = {
+      ...validManifest,
+      revenue_share: { ...validManifest.revenue_share, minimum_payout: -1 },
+    };
     expect(() => ManifestSchema.parse(bad)).toThrow();
   });
 });

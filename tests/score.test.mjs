@@ -17,39 +17,70 @@ describe('scoreSample', () => {
 
   it('fails when verified mismatches', () => {
     const actual = { ok: true, verified: false, payout: null };
-    const expected = { verified: true, expected_payout: { gross_payout: 50, holdback: 0, net_payout: 50, currency: 'USD' } };
+    const expected = {
+      verified: true,
+      expected_payout: { gross_payout: 50, holdback: 0, net_payout: 50, currency: 'USD' },
+    };
     const r = scoreSample(actual, expected);
     expect(r.passed).toBe(false);
     expect(r.reason).toMatch(/verified/i);
   });
 
   it('fails when gross_payout mismatches', () => {
-    const actual = { ok: true, verified: true, payout: { gross_payout: 99, holdback: 0, net_payout: 99, currency: 'USD' } };
-    const expected = { verified: true, expected_payout: { gross_payout: 50, holdback: 0, net_payout: 50, currency: 'USD' } };
+    const actual = {
+      ok: true,
+      verified: true,
+      payout: { gross_payout: 99, holdback: 0, net_payout: 99, currency: 'USD' },
+    };
+    const expected = {
+      verified: true,
+      expected_payout: { gross_payout: 50, holdback: 0, net_payout: 50, currency: 'USD' },
+    };
     const r = scoreSample(actual, expected);
     expect(r.passed).toBe(false);
     expect(r.reason).toMatch(/gross_payout/i);
   });
 
   it('fails when net_payout mismatches', () => {
-    const actual = { ok: true, verified: true, payout: { gross_payout: 50, holdback: 0, net_payout: 99, currency: 'USD' } };
-    const expected = { verified: true, expected_payout: { gross_payout: 50, holdback: 0, net_payout: 50, currency: 'USD' } };
+    const actual = {
+      ok: true,
+      verified: true,
+      payout: { gross_payout: 50, holdback: 0, net_payout: 99, currency: 'USD' },
+    };
+    const expected = {
+      verified: true,
+      expected_payout: { gross_payout: 50, holdback: 0, net_payout: 50, currency: 'USD' },
+    };
     const r = scoreSample(actual, expected);
     expect(r.passed).toBe(false);
     expect(r.reason).toMatch(/net_payout/i);
   });
 
   it('fails when holdback mismatches', () => {
-    const actual = { ok: true, verified: true, payout: { gross_payout: 50, holdback: 50, net_payout: 0, currency: 'USD' } };
-    const expected = { verified: true, expected_payout: { gross_payout: 50, holdback: 0, net_payout: 50, currency: 'USD' } };
+    const actual = {
+      ok: true,
+      verified: true,
+      payout: { gross_payout: 50, holdback: 50, net_payout: 0, currency: 'USD' },
+    };
+    const expected = {
+      verified: true,
+      expected_payout: { gross_payout: 50, holdback: 0, net_payout: 50, currency: 'USD' },
+    };
     const r = scoreSample(actual, expected);
     expect(r.passed).toBe(false);
     expect(r.reason).toMatch(/holdback/i);
   });
 
   it('fails when currency mismatches', () => {
-    const actual = { ok: true, verified: true, payout: { gross_payout: 50, holdback: 0, net_payout: 50, currency: 'EUR' } };
-    const expected = { verified: true, expected_payout: { gross_payout: 50, holdback: 0, net_payout: 50, currency: 'USD' } };
+    const actual = {
+      ok: true,
+      verified: true,
+      payout: { gross_payout: 50, holdback: 0, net_payout: 50, currency: 'EUR' },
+    };
+    const expected = {
+      verified: true,
+      expected_payout: { gross_payout: 50, holdback: 0, net_payout: 50, currency: 'USD' },
+    };
     const r = scoreSample(actual, expected);
     expect(r.passed).toBe(false);
     expect(r.reason).toMatch(/currency/i);

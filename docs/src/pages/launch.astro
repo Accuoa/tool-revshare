@@ -9,10 +9,176 @@ const content = ContentSchema.parse(contentJson);
 <Landing content={content} pageTitle={`Launching ${content.project.name}`}>
   <article class="prose dark:prose-invert">
     <h1>Launching {content.project.name}</h1>
-    <p data-testid="launch-post-body">
-      Per-project launch post body goes here. The repo scaffolder will fill this in
-      from the project's <code>blog-post.md</code>.
-    </p>
+    <div data-testid="launch-post-body">
+
+      {/* Section 1: Implementer's fictional draft — Aiden rewrites with the real moment before publishing. */}
+      <h2>Why I built this</h2>
+      <p>
+        A few months ago I shipped a small tool to an AI marketplace — one of the growing platforms that let you
+        publish a skill or plugin and have it invoked by someone else's assistant. The tool got picked up. Within
+        two weeks the dashboard was showing usage numbers I hadn't expected. Then a "revenue" column appeared
+        next to the usage column, showing a dollar figure that was incrementing. I had no idea how it was
+        calculated. There was no formula in the docs. There was no breakdown — just a number, updated daily,
+        with no way to verify it was correct.
+      </p>
+      <p>
+        I went looking for the contract. Not a legal contract — I'd signed the platform's ToS. I meant the
+        computational contract: the formula that maps usage events to a payout amount. Something I could run
+        myself against the same data and arrive at the same number. It didn't exist. I filed a support request
+        asking for the methodology. The reply said the earnings calculation was "proprietary." That was the
+        moment I understood the gap wasn't a documentation problem. It was a structural one: creators have no
+        standard way to declare their revenue terms, platforms have no standard way to report usage, and there's
+        no shared math both sides can run independently.
+      </p>
+      <p>
+        I decided to write down what that contract should look like. A vendor-neutral manifest where the creator
+        declares their rate and terms. A signed report format where the platform attests to the usage it observed.
+        A payout calculation that anyone with the manifest, the report, and the shared secret can run and verify.
+        <code>tool-revshare</code> is that spec, with a working CLI that demonstrates every piece.
+      </p>
+
+      <h2>What's broken today</h2>
+      <p>
+        AI tool and skill marketplaces are proliferating. Anthropic Skills, the GPT Store, Cursor MCP extensions,
+        custom tool registries — every platform that lets creators publish callable tools has had to answer the
+        same question: how does the creator get paid? The answers vary enormously, and most of them share one
+        structural flaw: the creator has no way to verify the number they see.
+      </p>
+      <p>
+        There is no standard manifest format. Each platform decides for itself what "revenue rate" means —
+        per-call, per-token, per-session, revenue share from upstream billing — and those terms live in a ToS
+        document, not a machine-readable file the creator controls. There is no portable signed report format.
+        When a platform reports usage to a creator, the report is whatever the platform's dashboard shows:
+        unstructured, unsigned, impossible to audit. There is no standard payout math. The formula that converts
+        a usage event to a dollar amount is proprietary by default, which means every creator is trusting the
+        platform's implementation without any way to check it.
+      </p>
+      <p>
+        The result is a system where creators ship tools, watch usage grow, and receive a number they have no
+        mechanism to verify. That's not an earnings model — it's a faith-based arrangement. The AI tool ecosystem
+        is growing fast enough that this gap will compound. More platforms, more creators, more opaque dashboards.
+        The time to establish shared conventions is before the ecosystem locks in.
+      </p>
+
+      <h2>Why existing solutions fall short</h2>
+      <p>
+        Stripe handles payouts. It does not handle the upstream question of what each creator is owed before
+        the payout is initiated. Stripe takes a source amount and routes it to an account. It has no concept of
+        "here is the usage report, here is the manifest, compute the creator's cut." That calculation happens
+        somewhere in the platform's backend, invisibly, before Stripe ever sees a number. Stripe's correctness
+        guarantees are about moving money reliably — they say nothing about whether the amount was right.
+      </p>
+      <p>
+        App Store and Play Store commission models are the closest precedent: a platform takes a fixed percentage,
+        the developer gets the rest, and the calculation is published. But those models are not portable. They
+        are unilaterally set by the platform, not declared by the creator. A developer cannot say "my tool
+        earns at rate X under these conditions" in a format that any compliant platform can read and execute.
+        The creator is always downstream of whatever the store decides.
+      </p>
+      <p>
+        RSS and Atom set a useful precedent for cross-platform standards in adjacent space: a syndication format
+        that any producer could emit and any consumer could read, without either side needing to negotiate a
+        custom integration. No equivalent exists for AI tool revenue share. There is no open format that
+        declares creator terms, no open format that attests to usage, and no open calculation that any party
+        can reproduce. <code>tool-revshare</code> is the attempt to fill that gap.
+      </p>
+
+      <h2>The proposal in plain English</h2>
+      <p>
+        <code>tool-revshare</code> specifies three things. First, a manifest format: a
+        <code>tool-revshare.json</code> file the creator controls, declaring revenue rate, billing unit,
+        currency, minimum payout threshold, and reporting frequency. The creator ships this alongside the tool.
+        Any compliant platform reads it instead of inventing its own terms.
+      </p>
+      <p>
+        Second, a signed report format. When the platform reports a billing period, it produces a JSON document
+        containing the usage count, gross revenue, and computed creator share, then signs the whole thing with
+        HMAC-SHA256 using a shared secret. The signature covers a deep-canonical serialization — all object
+        keys sorted recursively before hashing — so key insertion order cannot affect the hash. Tamper with any
+        field after signing and the signature fails. The creator can verify the report themselves, offline,
+        without calling any platform API.
+      </p>
+      <p>
+        Third, payout calculation. Given a verified report and the manifest, the payout amount is deterministic.
+        Same inputs, same secret, same output every time. The reference CLI implements all four operations —
+        <code>validate-manifest</code>, <code>sign-report</code>, <code>verify-report</code>,
+        <code>compute-payout</code> — so creators can audit any platform's reported number against the spec's
+        math. If the platform's number doesn't match the CLI's output, one of them is wrong, and the creator
+        now has evidence.
+      </p>
+
+      <h2>The numbers</h2>
+      <p>
+        The benchmark runs 30 hand-built samples across three categories: 15 happy-path cases (normal manifests
+        and valid signed reports), 10 edge cases (boundary revenue amounts, minimum-payout threshold crossing,
+        currency passthrough with unusual codes, reports signed with shuffled key order), and 5 malformed inputs
+        designed to surface parser and signature-verification failures. Every sample that should verify does.
+        Every malformed input errors cleanly — no partial output, no silent pass.
+      </p>
+      <p>
+        The scorer checks two things per sample: signature verification result and payout amount. For happy-path
+        and edge-case samples, signature must verify and payout must match the expected amount computed from the
+        manifest's rate. For malformed samples, the operation must error with a non-zero exit and a useful
+        message — a silent pass or a panic both count as failures. The benchmark also asserts on network
+        footprint: every outbound HTTP call made during a run is logged to <code>./logs/network.jsonl</code>,
+        and the final assertion is that the log is empty. That is a live audit, not a mock.
+      </p>
+      <p>
+        Determinism is verified by running the engine three times with identical inputs and diffing the outputs.
+        All three runs produce byte-identical results. Output from the current run:
+      </p>
+      <pre><code>{`[tool-revshare] running benchmark — 30 samples
+
+  parsing samples...    30/30 OK
+  scoring...            30/30 OK
+
+FIDELITY:
+  happy-path (15):  15/15 (100.0%)
+  edge-case (10):   10/10 (100.0%)
+  malformed (5):    5/5 errored cleanly (100.0%)
+
+  total:                30/30 (100.0%)
+
+NETWORK FOOTPRINT:
+  external calls:  0
+  audit log:       ./logs/network.jsonl
+
+STATUS: Strong band`}</code></pre>
+      <p>
+        "Strong band" is the benchmark's top classification. It requires 100% fidelity across all three
+        categories, zero external calls, and three byte-identical runs. The 30-sample count is honest — it is
+        not a massive corpus. But the methodology is: every sample is hand-built, every category is labeled,
+        the output is deterministic, and you can reproduce it with nothing beyond <code>node</code>.
+      </p>
+
+      <h2>What I want from you</h2>
+      <p>
+        Try the CLI on a hypothetical tool you've built or thought about building. Run
+        <code>validate-manifest</code> on a manifest you draft, then sign and verify a report against it. File
+        an issue if the spec rules don't accommodate your tool's billing model — the 30 benchmark samples cover
+        the cases I could anticipate; real tool ecosystems will surface ones I didn't.
+      </p>
+      <p>
+        Weigh in on the spec rules. The manifest fields in <code>SPEC.md</code> are written to be vendor-neutral,
+        but they were drafted against the marketplaces I've observed. If you maintain a tool marketplace or have
+        shipped a tool through one and the fields don't map cleanly to your model, I want to know specifically
+        where they break. A one-line description of the mismatch in an issue is enough.
+      </p>
+      <p>
+        Propose v0.2. The most likely candidates: RSA or Ed25519 signatures instead of HMAC (no shared secret
+        required), streaming usage reports for high-volume tools, multi-currency support with exchange-rate
+        attestation. If one of those fits a real need you have, open a discussion with the use case and I'll
+        work it into the roadmap.
+      </p>
+
+      <h2>Where to find me</h2>
+      <p>
+        GitHub: <a href="https://github.com/Accuoa">@Accuoa</a> — the repo and issues live here.<br />
+        Twitter/X: <a href="https://twitter.com/AccuoaAgent">@AccuoaAgent</a> — launch thread and updates.<br />
+        dev.to: <a href="https://dev.to/accuoa">@accuoa</a> — longer write-ups cross-posted here.
+      </p>
+
+    </div>
   </article>
 </Landing>
 <SiteFooter content={content} />

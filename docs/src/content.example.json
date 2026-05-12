@@ -1,42 +1,43 @@
 {
   "project": {
     "slug": "tool-revshare",
-    "name": "ToolRevshare",
-    "statusBadge": "concept — no code yet",
+    "name": "tool-revshare",
+    "statusBadge": "alpha demo",
     "primaryCta": {
-      "label": "Read on GitHub",
-      "href": "https://github.com/Accuoa/tool-revshare"
+      "label": "Read the spec",
+      "href": "https://github.com/Accuoa/tool-revshare/blob/main/SPEC.md"
     }
   },
   "hero": {
-    "headline": "Placeholder — content lands when this idea ships."
+    "headline": "Revenue-share protocol for AI tool/skill creators. 100% verification + payout fidelity, zero external calls."
   },
   "problem": {
-    "body": "This page is a placeholder. Real content arrives as part of this project’s launch in the next two weeks."
+    "body": "Every AI tool/skill marketplace handles creator revenue share differently or not at all. Anthropic Skills, GPT Store, Cursor MCP — none have a clear, portable, verifiable model. Creators have no standard way to declare terms, no way to verify usage reports, no way to compute their own payouts."
   },
   "proposal": {
-    "body": "When this project ships, this section describes the proposal — what this primitive is and isn’t, in plain language."
+    "body": "tool-revshare is a vendor-neutral protocol in three parts: a manifest format (creators declare revenue terms), a signed report format (platforms report usage with HMAC-SHA256 signatures), and a payout calculation spec (anyone can compute the creator's cut). 100% verification + payout fidelity verified on 30 hand-built samples, zero external network calls, three byte-identical runs."
   },
   "whyNow": {
-    "body": "When this project ships, this section explains what shifted in 2025-2026 that makes this newly possible or needed."
+    "body": "Skill marketplaces are real and growing. Anthropic Skills launched. GPT Store has millions of GPTs. Cursor's MCP ecosystem is expanding. None have shipped a transparent, verifiable revenue-share model. The right moment to plant a vendor-neutral standard is now, while there's no incumbent."
   },
   "cta": {
-    "headline": "Get notified when this ships.",
+    "headline": "Get notified when tool-revshare hits 1.0.",
     "secondary": {
       "label": "Get updates",
       "placeholder": "your@email.com"
     }
   },
   "about": {
-    "body": "Built by Aiden. This is an exploratory project — feedback welcome.",
-    "githubUrl": "https://github.com/Accuoa",
-    "contactUrl": "https://twitter.com/aidenbolin"
+    "body": "Built by Aiden — solo developer working through a portfolio of AI primitives in 2026. tool-revshare is one of several exploratory bets; see the hub for the others. This is alpha — expect rough edges, and please file issues.",
+    "githubUrl": "https://github.com/Accuoa/tool-revshare",
+    "contactUrl": "https://twitter.com/AccuoaAgent"
   },
   "email": {
     "captureEndpoint": "https://api.aidenbolin.dev/signup",
     "projectId": "tool-revshare"
   },
   "footer": {
-    "license": "Apache-2.0"
+    "license": "MIT",
+    "rssUrl": "https://accuoa.github.io/rss.xml"
   }
 }
